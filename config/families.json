@@ -1,0 +1,75 @@
+{
+ "note": "Illustrative split of the $100,000 practice portfolio across the 14 client families. Each family owns a fixed share of the whole portfolio, like units in a fund.",
+ "families": [
+  {
+   "id": "F01",
+   "name": "Iyer family",
+   "contribution_usd": 12000
+  },
+  {
+   "id": "F02",
+   "name": "Menon family",
+   "contribution_usd": 10000
+  },
+  {
+   "id": "F03",
+   "name": "Raman family",
+   "contribution_usd": 9000
+  },
+  {
+   "id": "F04",
+   "name": "Subramaniam family",
+   "contribution_usd": 8500
+  },
+  {
+   "id": "F05",
+   "name": "Krishnan family",
+   "contribution_usd": 8000
+  },
+  {
+   "id": "F06",
+   "name": "Natarajan family",
+   "contribution_usd": 7500
+  },
+  {
+   "id": "F07",
+   "name": "Pillai family",
+   "contribution_usd": 7000
+  },
+  {
+   "id": "F08",
+   "name": "Chettiar family",
+   "contribution_usd": 6500
+  },
+  {
+   "id": "F09",
+   "name": "Gounder family",
+   "contribution_usd": 6500
+  },
+  {
+   "id": "F10",
+   "name": "Venkatesh family",
+   "contribution_usd": 6000
+  },
+  {
+   "id": "F11",
+   "name": "Rao family",
+   "contribution_usd": 5500
+  },
+  {
+   "id": "F12",
+   "name": "Sundaram family",
+   "contribution_usd": 5000
+  },
+  {
+   "id": "F13",
+   "name": "Balakrishnan family",
+   "contribution_usd": 4500
+  },
+  {
+   "id": "F14",
+   "name": "Murthy family",
+   "contribution_usd": 4000
+  }
+ ]
+}

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anchorline Capital · News-Driven Pilot</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f6f7f9; --surface-1:#ffffff; --border:#e3e6ec; --grid:#eceef2;
+  --text-primary:#191c22; --text-secondary:#5d6472; --text-muted:#8a909c;
+  --series-1:#257de0; --bench:#9aa0aa;
+  --good:#0a7a2f; --bad:#c62f30; --warn:#a86b00; --accent:#1b3a6b;
+}
+@media (prefers-color-scheme: dark){
+  :root{ color-scheme:dark; --bg:#121417; --surface-1:#1b1e23; --border:#2c3038; --grid:#262a31;
+    --text-primary:#eef0f3; --text-secondary:#a4abb8; --text-muted:#7b8290;
+    --series-1:#338ced; --bench:#7d838e; --good:#3cbf63; --bad:#eb6263; --warn:#e0a53a; --accent:#9db8e6; }
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text-primary)}
+header{background:var(--surface-1);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{font-size:17px;margin:0;font-weight:650;letter-spacing:-.01em}
+header .sub{color:var(--text-secondary);font-size:12.5px}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#fff3d6;color:#7a5200;margin-left:8px;vertical-align:2px}
+nav{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:9px;border:1px solid var(--border)}
+nav a{padding:6px 14px;border-radius:7px;text-decoration:none;color:var(--text-secondary);font-weight:550;font-size:13px}
+nav a.on{background:var(--surface-1);color:var(--text-primary);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+main{max-width:1180px;margin:0 auto;padding:20px 24px 60px}
+.grid{display:grid;gap:14px}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.card h2{font-size:13px;font-weight:650;margin:0 0 10px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.05em}
+.tile .k{font-size:12.5px;color:var(--text-secondary)}
+.tile .v{font-size:28px;font-weight:650;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+.tile .s{font-size:12.5px;color:var(--text-muted)}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--border)}
+td{padding:8px;border-bottom:1px solid var(--grid);vertical-align:top}
+td.r,th.r{text-align:right}
+.tablewrap{overflow-x:auto}
+.muted{color:var(--text-muted)} .small{font-size:12.5px}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid var(--border);color:var(--text-secondary)}
+.pill.open{border-color:var(--series-1);color:var(--series-1)} .pill.closed{color:var(--text-secondary)}
+.pill.applied{border-color:var(--good);color:var(--good)} .pill.ignored,.pill.quarantined{border-color:var(--warn);color:var(--warn)}
+details summary{cursor:pointer;list-style:none} details summary::-webkit-details-marker{display:none}
+details[open] summary .chev{transform:rotate(90deg)} .chev{display:inline-block;transition:transform .15s;color:var(--text-muted);margin-right:4px}
+.reason{background:var(--bg);border-radius:8px;padding:10px 12px;margin:6px 0 2px;font-size:13px}
+.reason a{color:var(--series-1)}
+.two{grid-template-columns:2fr 1fr} @media(max-width:860px){.two{grid-template-columns:1fr}}
+.chart{position:relative} .chart svg{display:block;width:100%;height:auto}
+.tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);white-space:nowrap;display:none}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--text-secondary);margin-bottom:6px}
+.legend i{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.hero{font-size:15.5px;line-height:1.6}
+select{font:inherit;padding:5px 8px;border-radius:7px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary)}
+.sect{margin-top:14px}
+.progress{height:8px;background:var(--grid);border-radius:4px;overflow:hidden;margin-top:8px}
+.progress>div{height:100%;background:var(--series-1);border-radius:4px}
+#err{display:none;color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Anchorline Capital · News-Driven Pilot <span class="badge">PAPER MONEY</span></h1>
+    <div class="sub" id="updated">Loading…</div>
+  </div>
+  <nav>
+    <a href="#owner" data-v="owner">Owner summary</a>
+    <a href="#family" data-v="family">Family view</a>
+    <a href="#karthik" data-v="karthik">Investment head</a>
+  </nav>
+</header>
+<main>
+  <div id="err" class="card"></div>
+  <section id="view"></section>
+</main>
+<script>
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const usd = (v, d=0) => (v<0?"-":"") + "$" + Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct = (v, d=2) => (v>0?"+":"") + v.toFixed(d) + "%";
+const cls = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
+const fmtT = iso => new Date(iso).toLocaleString("en-GB",{timeZone:"America/New_York",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) + " ET";
+const fmtIST = iso => new Date(iso).toLocaleString("en-GB",{timeZone:"Asia/Kolkata",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) + " IST";
+let D = null;
+
+function stats(){
+  const eq = D.account.equity, start = D.pilot.starting_equity;
+  const s = D.series.filter(p => p.spy);
+  const spyRet = s.length > 1 ? (s[s.length-1].spy / s[0].spy - 1) * 100 : null;
+  const closed = D.trades.filter(t => t.status === "closed");
+  const wins = closed.filter(t => t.pnl > 0).length;
+  return {eq, start, ret: (eq/start - 1)*100, day: D.account.last_equity ? (eq/D.account.last_equity - 1)*100 : 0,
+          spyRet, closed, wins, realised: closed.reduce((a,t)=>a+(t.pnl||0),0),
+          open: D.trades.filter(t => ["open","pending","closing"].includes(t.status)),
+          cashPct: D.account.cash/eq*100};
+}
+
+/* ---------- line chart: one axis, indexed series, crosshair tooltip ---------- */
+function lineChart(el, pts, {series, yfmt, height=260}){
+  if (pts.length < 2){ el.innerHTML = '<div class="muted small">The chart fills in once the market has been open for a while.</div>'; return; }
+  const W = 900, H = height, m = {l:56, r:16, t:10, b:26};
+  const xs = pts.map(p => +new Date(p.t));
+  const vals = pts.flatMap(p => series.map(s => p[s.key]).filter(v => v != null));
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi-lo)*0.12 || hi*0.002 || 1; lo -= pad; hi += pad;
+  // x by index so overnight gaps don't stretch the line
+  const X = i => m.l + i/(pts.length-1) * (W-m.l-m.r), Y = v => m.t + (hi - v)/(hi - lo) * (H-m.t-m.b);
+  let g = "";
+  for (let k=0;k<=4;k++){ const v = lo + (hi-lo)*k/4, y = Y(v);
+    g += `<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${m.l-8}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--text-muted)">${yfmt(v)}</text>`; }
+  let lastDay = null;
+  pts.forEach((p,i) => { const d = new Date(p.t).toLocaleDateString("en-GB",{timeZone:"America/New_York",day:"2-digit",month:"short"});
+    if (d !== lastDay){ lastDay = d; g += `<line x1="${X(i)}" x2="${X(i)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--grid)"/><text x="${X(i)+4}" y="${H-8}" font-size="11" fill="var(--text-muted)">${d}</text>`; }});
+  const paths = series.map(s => { let d = "", started = false;
+    pts.forEach((p,i) => { if (p[s.key] == null) return; d += (started ? "L" : "M") + X(i).toFixed(1) + "," + Y(p[s.key]).toFixed(1); started = true; });
+    return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" ${s.dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round" stroke-linecap="round"/>`; }).join("");
+  const legend = series.length > 1 ? `<div class="legend">${series.map(s=>`<span><i style="border-color:${s.color};${s.dash?'border-top-style:dashed':''}"></i>${esc(s.label)}</span>`).join("")}</div>` : "";
+  el.innerHTML = legend + `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map(s=>s.label).join(' vs '))}">${g}${paths}
+    <line class="xh" y1="${m.t}" y2="${H-m.b}" stroke="var(--text-muted)" stroke-width="1" visibility="hidden"/>
+    ${series.map((s,j)=>`<circle class="dot${j}" r="4.5" fill="${s.color}" stroke="var(--surface-1)" stroke-width="2" visibility="hidden"/>`).join("")}
+    <rect x="${m.l}" y="0" width="${W-m.l-m.r}" height="${H}" fill="transparent" class="hit"/></svg><div class="tip"></div></div>`;
+  const svg = $("svg", el), tip = $(".tip", el), xh = $(".xh", el);
+  svg.addEventListener("mousemove", e => {
+    const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(pts.length-1, Math.round((x - m.l)/(W-m.l-m.r)*(pts.length-1)))); const p = pts[i];
+    xh.setAttribute("x1", X(i)); xh.setAttribute("x2", X(i)); xh.setAttribute("visibility","visible");
+    series.forEach((s,j) => { const c = $(".dot"+j, el); if (p[s.key]==null){c.setAttribute("visibility","hidden");return;}
+      c.setAttribute("cx", X(i)); c.setAttribute("cy", Y(p[s.key])); c.setAttribute("visibility","visible"); });
+    tip.innerHTML = `<div class="muted">${fmtT(p.t)}</div>` + series.map(s => `<div>${esc(s.label)}: <b>${p[s.key]==null?"–":yfmt(p[s.key], true)}</b></div>`).join("");
+    tip.style.display = "block"; const px = X(i) * r.width / W;
+    tip.style.left = Math.min(px + 12, r.width - tip.offsetWidth - 4) + "px"; tip.style.top = "8px";
+  });
+  svg.addEventListener("mouseleave", () => { tip.style.display = "none"; xh.setAttribute("visibility","hidden"); series.forEach((s,j)=>$(".dot"+j, el).setAttribute("visibility","hidden")); });
+}
+
+function indexedSeries(){
+  const s = D.series; if (!s.length) return [];
+  const e0 = s[0].equity, sp0 = (s.find(p=>p.spy)||{}).spy;
+  return s.map(p => ({t:p.t, port: p.equity/e0*100, spy: p.spy && sp0 ? p.spy/sp0*100 : null}));
+}
+const chartSeries = [{key:"port", label:"Pilot portfolio", color:"var(--series-1)"},{key:"spy", label:"S&P 500 (SPY)", color:"var(--bench)", dash:true}];
+
+function tile(k, v, s, c=""){ return `<div class="card tile"><div class="k">${k}</div><div class="v ${c}">${v}</div><div class="s">${s}</div></div>`; }
+
+function newsLinks(t){ return (t.news||[]).map(n => `<div>• <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.headline)}</a> <span class="muted">— ${esc(n.source_label)}, ${n.published?fmtT(n.published):""}</span></div>`).join(""); }
+
+/* ---------- views ---------- */
+function owner(){
+  const S = stats(), done = S.closed.length, tgt = D.pilot.target_completed;
+  const vs = S.spyRet == null ? "" : `, against ${pct(S.spyRet)} for the S&P 500`;
+  const biggest = [...D.positions].sort((a,b)=>b.market_value-a.market_value)[0];
+  return `<div class="grid tiles">
+    ${tile("Portfolio value", usd(S.eq), `started at ${usd(S.start)}`)}
+    ${tile("Return since start", pct(S.ret), S.spyRet==null?"":`S&P 500: ${pct(S.spyRet)}`, cls(S.ret))}
+    ${tile("Last session", pct(S.day), "change since the previous close", cls(S.day))}
+    ${tile("Completed trades", `${done} / ${tgt}`, `${S.wins} made money · ${S.open.length} open now`)}
+  </div>
+  <div class="card sect"><p class="hero" style="margin:0">The pilot has turned ${usd(S.start)} of practice money into <b>${usd(S.eq)}</b> (${pct(S.ret)}${vs}).
+   It has finished ${done} trade${done===1?"":"s"}, ${S.wins} of them profitable, for ${usd(S.realised)} realised.
+   ${S.open.length} position${S.open.length===1?" is":"s are"} open and ${S.cashPct.toFixed(0)}% of the portfolio is in cash.
+   ${biggest?`The largest holding is ${esc(biggest.symbol)} at ${(biggest.market_value/S.eq*100).toFixed(1)}% of the portfolio (limit ${D.rules.max_position_pct}%).`:""}
+   No stock can exceed ${D.rules.max_position_pct}% and every position has an automatic stop-loss, so no single decision can wipe out the portfolio.</p>
+   <div class="progress" title="Completed trades toward the committee's minimum"><div style="width:${Math.min(100,done/tgt*100)}%"></div></div>
+   <div class="small muted" style="margin-top:4px">${done} of ${tgt} completed trades the committee needs</div></div>
+  <div class="card sect"><h2>Portfolio vs S&P 500 (start = 100)</h2><div id="c1"></div></div>`;
+}
+
+function family(){
+  const F = D.families.families, sel = location.hash.split("/")[1] || F[0].id;
+  const f = F.find(x=>x.id===sel) || F[0], share = f.contribution_usd / F.reduce((a,x)=>a+x.contribution_usd,0);
+  const S = stats(), val = S.eq*share, gain = val - f.contribution_usd;
+  const recent = D.trades.filter(t=>t.status!=="cancelled").slice(-8).reverse();
+  return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+     <div><div class="small muted">Statement for</div><div style="font-size:20px;font-weight:650">${esc(f.name)}</div>
+     <div class="small muted">Your family owns ${(share*100).toFixed(2)}% of the pilot portfolio.</div></div>
+     <label class="small muted">Family <select id="famsel">${F.map(x=>`<option value="${x.id}" ${x.id===f.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label></div>
+   <div class="grid tiles sect">
+     ${tile("Your share today", usd(val, 2), `you put in ${usd(f.contribution_usd)}`)}
+     ${tile("Gain or loss", (gain>=0?"+":"")+usd(gain,2), pct(S.ret)+" since the pilot began", cls(gain))}
+     ${tile("Last session", pct(S.day), (S.day>=0?"+":"")+usd(val - val/(1+S.day/100),2)+" for your share", cls(S.day))}
+   </div>
+   <div class="card sect"><h2>Value of your share</h2><div id="c1"></div></div>
+   <div class="grid two sect">
+    <div class="card"><h2>What the portfolio holds now (your slice)</h2>${D.positions.length?`<table><tr><th>Company</th><th class="r">Your slice</th><th class="r">Change</th></tr>
+      ${D.positions.map(p=>`<tr><td>${esc(p.symbol)}</td><td class="r">${usd(p.market_value*share,2)}</td><td class="r ${cls(p.unrealized_plpc)}">${pct(p.unrealized_plpc)}</td></tr>`).join("")}
+      <tr><td>Cash</td><td class="r">${usd(D.account.cash*share,2)}</td><td></td></tr></table>`:`<div class="muted">All in cash right now (${usd(D.account.cash*share,2)}).</div>`}</div>
+    <div class="card"><h2>Safety limits</h2><div class="small">
+      • No stock above ${D.rules.max_position_pct}% of the portfolio<br>• At least ${D.rules.min_cash_pct}% kept in cash<br>
+      • Each position sold within ${D.rules.max_hold_days} trading days<br>• Automatic stop-loss ${D.rules.stop_loss_pct}% below the buy price<br>
+      • Practice money only — no real funds are at risk</div></div>
+   </div>
+   <div class="card sect"><h2>Recent trades and why</h2>${recent.length?recent.map(t=>`<div style="padding:8px 0;border-bottom:1px solid var(--grid)">
+      <b>${esc(t.symbol)}</b> <span class="pill ${t.status}">${t.status}</span> <span class="muted small">${t.created_et_date}</span>
+      ${t.status==="closed"?` · <span class="${cls(t.ret_pct)}">${pct(t.ret_pct)}</span> <span class="muted small">(${usd(t.pnl*share,2)} for your share)</span>`:""}
+      <div class="small">${esc(t.reason)}</div></div>`).join(""):'<div class="muted">No trades yet.</div>'}</div>`;
+}
+
+function karthik(){
+  const S = stats(), costTotal = D.costs_by_day.reduce((a,c)=>a+c.cost_usd,0);
+  const trades = [...D.trades].reverse();
+  return `<div class="grid tiles">
+    ${tile("Portfolio value", usd(S.eq,2), `${pct(S.ret)} since start · last session ${pct(S.day)}`, "")}
+    ${tile("vs S&P 500", S.spyRet==null?"–":pct(S.ret - S.spyRet), S.spyRet==null?"":`S&P 500 ${pct(S.spyRet)}`, S.spyRet==null?"":cls(S.ret-S.spyRet))}
+    ${tile("Completed trades", `${S.closed.length} / ${D.pilot.target_completed}`, `${S.wins} winners · realised ${usd(S.realised,2)}`)}
+    ${tile("Cash", S.cashPct.toFixed(1)+"%", `${usd(D.account.cash)} · floor ${D.rules.min_cash_pct}%`)}
+    ${tile("Running cost to date", usd(costTotal,2), `AI model ${esc(D.pilot.model)}; hosting, broker & email free`)}
+  </div>
+  <div class="card sect"><h2>Portfolio vs S&P 500 (start = 100)</h2><div id="c1"></div></div>
+  <div class="card sect"><h2>Open positions</h2><div class="tablewrap">${D.positions.length?`<table><tr><th>Symbol</th><th class="r">Qty</th><th class="r">Avg cost</th><th class="r">Price</th><th class="r">Value</th><th class="r">% of portfolio</th><th class="r">P&amp;L</th><th>Sell by</th></tr>
+    ${D.positions.map(p=>{const t=D.trades.find(x=>x.symbol===p.symbol&&["open","closing","pending"].includes(x.status))||{};return `<tr><td><b>${esc(p.symbol)}</b></td><td class="r">${p.qty}</td><td class="r">${usd(p.avg_entry,2)}</td><td class="r">${usd(p.price,2)}</td><td class="r">${usd(p.market_value,0)}</td><td class="r">${(p.market_value/S.eq*100).toFixed(1)}%</td><td class="r ${cls(p.unrealized_pl)}">${usd(p.unrealized_pl,2)} (${pct(p.unrealized_plpc)})</td><td>${t.deadline||"–"}</td></tr>`}).join("")}</table>`:'<div class="muted">No open positions.</div>'}</div></div>
+  <div class="card sect"><h2>Every trade, with its reason (click to expand)</h2><div class="tablewrap">${trades.length?`<table><tr><th>Trade</th><th>Status</th><th class="r">Size</th><th class="r">Entry</th><th class="r">Exit</th><th class="r">Return</th><th class="r">vs SPY</th><th class="r">P&amp;L</th></tr>
+    ${trades.map(t=>`<tr><td colspan="8" style="padding:0"><details><summary><table style="table-layout:fixed"><tr>
+      <td style="width:26%"><span class="chev">▸</span><b>${esc(t.symbol)}</b> <span class="muted small">${esc(t.id)}</span></td><td style="width:10%"><span class="pill ${t.status}">${t.status}</span></td>
+      <td class="r" style="width:10%">${t.size_pct??"–"}%</td><td class="r" style="width:10%">${t.entry_price?usd(t.entry_price,2):"–"}</td><td class="r" style="width:10%">${t.exit_price?usd(t.exit_price,2):"–"}</td>
+      <td class="r ${cls(t.ret_pct)}" style="width:10%">${t.ret_pct!=null?pct(t.ret_pct):"–"}</td><td class="r ${cls(t.excess_pct)}" style="width:10%">${t.excess_pct!=null?pct(t.excess_pct):"–"}</td><td class="r ${cls(t.pnl)}" style="width:14%">${t.pnl!=null?usd(t.pnl,2):"–"}</td></tr></table></summary>
+      <div class="reason"><b>Why (${esc(t.catalyst_type)}, conviction ${t.conviction}):</b> ${esc(t.reason)}<br><b>Risks:</b> ${esc(t.risks)}
+       <div style="margin-top:6px"><b>News behind it:</b>${newsLinks(t)}</div>
+       <div class="small muted" style="margin-top:6px">Ordered ${t.created_at?fmtT(t.created_at):""} · ${t.qty} shares · stop ${usd(t.stop_price,2)} / target ${usd(t.target_price,2)} · hold ≤ ${t.horizon_days} day(s), sell by ${t.deadline} ·
+        source trust at entry: ${Object.entries(t.source_trust_at_entry||{}).map(([k,v])=>esc(k)+" "+v).join(", ")} · broker order id ${esc(t.client_order_id)} · rules v${t.rules_version}</div>
+       ${t.status==="closed"?`<div style="margin-top:6px"><b>Exit:</b> ${esc(t.exit_reason)} at ${t.closed_at?fmtT(t.closed_at):""}${t.lesson?`<br><b>Lesson:</b> ${esc(t.lesson)}`:""}</div>`:""}
+       ${t.cancel_reason?`<div><b>Cancelled:</b> ${esc(t.cancel_reason)}</div>`:""}</div></details></td></tr>`).join("")}</table>`:'<div class="muted">No trades yet.</div>'}</div></div>
+  <div class="grid two sect">
+    <div class="card"><h2>News scans: what was considered and why (latest first)</h2><div style="max-height:460px;overflow:auto">${[...D.scans].reverse().map(s=>`<div style="padding:8px 0;border-bottom:1px solid var(--grid)">
+       <div class="small muted">${fmtT(s.ts)} · ${s.considered} items considered${s.sources_seen?` from ${s.sources_seen.length} source(s)`:""}</div>
+       ${s.buys&&s.buys.length?`<div><b>Bought:</b> ${s.buys.map(b=>esc(b.symbol)).join(", ")}</div>`:""}
+       ${s.skipped&&s.skipped.length?`<div class="small">Model picks blocked by rules: ${s.skipped.map(b=>esc(b.symbol)+" ("+esc(b.why)+")").join("; ")}</div>`:""}
+       ${s.no_trade_reason?`<div class="small">${esc(s.no_trade_reason)}</div>`:""}
+       ${(s.notable_passes||[]).length?`<div class="small muted">Passed: ${s.notable_passes.map(p=>esc(p.symbol)+" – "+esc(p.reason)).join("; ")}</div>`:""}
+       ${(s.errors||[]).length?`<div class="small neg">${s.errors.map(esc).join("; ")}</div>`:""}</div>`).join("")||'<div class="muted">No scans yet.</div>'}</div></div>
+    <div class="card"><h2>Cost of running the system</h2><table><tr><th>Day (ET)</th><th class="r">AI calls</th><th class="r">Tokens in / out</th><th class="r">Cost</th></tr>
+      ${D.costs_by_day.map(c=>`<tr><td>${c.date}</td><td class="r">${c.calls}</td><td class="r">${(c.input_tokens/1000).toFixed(0)}k / ${(c.output_tokens/1000).toFixed(0)}k</td><td class="r">${usd(c.cost_usd,2)}</td></tr>`).join("")}
+      <tr><td><b>Total</b></td><td></td><td></td><td class="r"><b>${usd(costTotal,2)}</b></td></tr></table>
+      <div class="small muted" style="margin-top:8px">Scheduler (GitHub Actions), dashboard hosting (GitHub Pages), Alpaca paper account, market data and email all run on free tiers: $0.</div></div>
+  </div>
+  <div class="grid two sect">
+    <div class="card"><h2>Source trust (learned from closed trades)</h2><table><tr><th>Source</th><th class="r">Trust</th><th class="r">Start</th><th class="r">Trades</th><th class="r">Beat SPY</th><th class="r">Avg vs SPY</th></tr>
+      ${D.trust.map(s=>`<tr><td>${esc(s.source)}${s.excluded?' <span class="pill ignored">dropped</span>':""}</td><td class="r"><b>${s.score.toFixed(2)}</b></td><td class="r">${s.prior.toFixed(2)}</td><td class="r">${s.n}</td><td class="r">${s.wins}</td><td class="r ${cls(s.avg_excess)}">${s.avg_excess==null?"–":pct(s.avg_excess)}</td></tr>`).join("")}</table>
+      <div class="small muted" style="margin-top:8px">After each closed trade, each cited source moves 30% of the way toward 0.5 + 0.5·tanh(excess return vs SPY / 2%). Trust scales position size (0.5×–1.5×) and is shown to the model; a source with ≥3 trades and trust under 0.30 is dropped.</div></div>
+    <div class="card"><h2>Pilot conditions in force (v${D.rules.version})</h2><table class="small">
+      ${["max_position_pct","min_cash_pct","max_gross_exposure_pct","max_hold_days","max_new_trades_per_day","max_open_positions","stop_loss_pct","take_profit_pct","min_conviction","daily_loss_limit_pct","trading_paused","earliest_entry_et","no_new_entries_after_et"].map(k=>`<tr><td>${k}</td><td class="r"><b>${esc(JSON.stringify(D.rules[k]))}</b></td></tr>`).join("")}
+      ${["blocked_symbols","allowed_symbols","excluded_sectors","instructions"].filter(k=>(D.rules[k]||[]).length).map(k=>`<tr><td>${k}</td><td>${D.rules[k].map(esc).join("<br>")}</td></tr>`).join("")}</table></div>
+  </div>
+  <div class="card sect"><h2>Emails received and changes to the pilot's conditions</h2>
+    ${D.inbox.length?`<table><tr><th>Received</th><th>From</th><th>Subject</th><th>Outcome</th></tr>${[...D.inbox].reverse().map(e=>`<tr><td class="small">${e.date?fmtIST(e.date):""}</td><td class="small">${esc(e.from)}</td><td>${esc(e.subject)}${e.summary?`<div class="small muted">${esc(e.summary)}</div>`:""}</td><td><span class="pill ${e.status}">${e.status}</span><div class="small">${esc(e.action)}</div></td></tr>`).join("")}</table>`:'<div class="muted">No emails yet.</div>'}
+    ${D.rules_log.length?`<div style="margin-top:10px">${D.rules_log.map(c=>`<div class="small" style="padding:4px 0">v${c.version} · ${fmtIST(c.ts)}: ${c.applied.map(a=>`<b>${esc(a.param)}</b> ${esc(JSON.stringify(a.old))} → ${esc(JSON.stringify(a.new))}`).join(", ")}</div>`).join("")}</div>`:""}</div>
+  <div class="card sect"><h2>Recent runs (every ~30 minutes)</h2><div style="max-height:280px;overflow:auto"><table class="small"><tr><th>When</th><th>Market</th><th>Events</th></tr>
+    ${[...D.runs].reverse().map(r=>`<tr><td>${esc(r.et)} ET</td><td>${r.market_open?"open":"closed"}</td><td>${(r.events||[]).map(esc).join("<br>")||'<span class="muted">nothing due</span>'}${(r.errors||[]).length?`<div class="neg">${r.errors.map(esc).join("<br>")}</div>`:""}</td></tr>`).join("")}</table></div></div>`;
+}
+
+function render(){
+  const v = (location.hash.slice(1).split("/")[0]) || "owner";
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
+  $("#view").innerHTML = v === "family" ? family() : v === "karthik" ? karthik() : owner();
+  const pts = indexedSeries();
+  if (v === "family"){
+    const F = D.families.families, f = F.find(x=>x.id===(location.hash.split("/")[1]||F[0].id))||F[0];
+    const share = f.contribution_usd / F.reduce((a,x)=>a+x.contribution_usd,0);
+    lineChart($("#c1"), D.series.map(p=>({t:p.t, val:p.equity*share})), {series:[{key:"val",label:"Your share",color:"var(--series-1)"}], yfmt:(x,full)=>usd(x, full?2:0)});
+    $("#famsel").onchange = e => location.hash = "family/" + e.target.value;
+  } else {
+    lineChart($("#c1"), pts, {series: chartSeries, yfmt:(x,full)=> full ? x.toFixed(2) : x.toFixed(1)});
+  }
+}
+
+fetch("data.json?ts=" + Date.now()).then(r => r.json()).then(d => {
+  D = d;
+  $("#updated").textContent = `Pilot ${d.pilot.start} to ${d.pilot.end} · updated ${fmtIST(d.generated_at)} (${fmtT(d.generated_at)}) · refreshes every ~30 min`;
+  render(); window.addEventListener("hashchange", render);
+}).catch(e => { $("#err").style.display = "block"; $("#err").textContent = "Could not load data: " + e; });
+</script>
+</body>
+</html>
